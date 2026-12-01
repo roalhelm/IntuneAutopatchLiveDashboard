@@ -41,3 +41,9 @@ test('erstellt konsistenten Export-Dateinamen', () => {
   const name = exportFilename('feature', '2026-10-09T11:47:50.000Z');
   assert.match(name, /^intune-autopatch-feature-20261009-114750\.csv$/);
 });
+
+test('entschärft Formeln in CSV-Zellen', () => {
+  const csv = serializeRowsToCsv([{ deviceName: '=HYPERLINK("http://x")', source: '+1', status: '-2', action: '@SUM(A1)' }]);
+  assert.match(csv, /"'=HYPERLINK\(""http:\/\/x""\)","'\+1","'-2"/);
+  assert.match(csv, /"'@SUM\(A1\)"/);
+});
