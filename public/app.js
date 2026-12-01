@@ -101,7 +101,7 @@ async function initializeMsalClient(config) {
       authority: getAuthority(config),
       redirectUri: config.redirectUri
     },
-    cache: { cacheLocation: 'localStorage', storeAuthStateInCookie: false }
+    cache: { cacheLocation: 'sessionStorage', storeAuthStateInCookie: false }
   });
   if (typeof client.initialize === 'function') await client.initialize();
   await client.handleRedirectPromise();
@@ -372,7 +372,10 @@ function renderTable() {
 }
 
 function csvEscape(value) {
-  return `"${String(value ?? '').replace(/"/g, '""')}"`;
+  let text = String(value ?? '');
+  // Prevent spreadsheet formula injection (=, +, -, @, tab, carriage return).
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 function serializeRowsToCsv(rows) {

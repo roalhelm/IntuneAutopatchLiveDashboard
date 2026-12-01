@@ -15,7 +15,9 @@ const columns = [
 ];
 
 function csvEscape(value) {
-  const text = String(value ?? '');
+  let text = String(value ?? '');
+  // Prevent spreadsheet formula injection (=, +, -, @, tab, carriage return).
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   const escaped = text.replace(/"/g, '""');
   return `"${escaped}"`;
 }
